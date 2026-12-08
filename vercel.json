@@ -1,7 +1,18 @@
 {
-  "functions": {
-    "server/app.py": {
-      "runtime": "python-3.11"
+  "version": 2,
+  "builds": [
+    {
+      "src": "server/app.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb"
+      }
     }
-  }
+  ],
+  "routes": [
+    {
+      "src": "/jobs",
+      "dest": "/server/app.py"
+    }
+  ]
 }
