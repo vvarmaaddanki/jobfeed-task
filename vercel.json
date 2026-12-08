@@ -1,3 +1,7 @@
 {
-  "functions": { "app.py": { "runtime": "python3.11" } }
+  "functions": {
+    "server/app.py": {
+      "runtime": "python3.11"
+    }
+  }
 }
