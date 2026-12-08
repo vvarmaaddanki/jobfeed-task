@@ -1,7 +1,1 @@
-{
-  "functions": {
-    "server/app.py": {
-      "runtime": "python@3.11"
-    }
-  }
-}
+{}
