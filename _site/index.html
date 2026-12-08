@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fresher Job Feed</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding: 16px;
+        }
+        .container { max-width: 480px; margin: 0 auto; }
+        h1 { font-size: 24px; margin-bottom: 16px; color: #333; }
+        .search-box { 
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        input, select { 
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        input { background: white; }
+        select { background: white; cursor: pointer; }
+        .job-card {
+            background: white;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .job-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .job-company { color: #666; font-size: 14px; margin-bottom: 4px; }
+        .job-location { color: #888; font-size: 14px; margin-bottom: 4px; }
+        .job-experience { font-size: 12px; color: #007bff; }
+        .loading { text-align: center; padding: 24px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fresher Jobs</h1>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search role...">
+            <select id="citySelect">
+                <option value="">All Cities</option>
+                <option value="Pune">Pune</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Delhi">Delhi</option>
+            </select>
+        </div>
+        <div id="jobsList" class="loading">Loading jobs...</div>
+    </div>
+
+    <script>
+        // Update this URL to your deployed backend
+        const API_URL = 'https://jobfeed-api.onrender.com/jobs';
+        
+        async function fetchJobs(city = '', q = '') {
+            const params = new URLSearchParams();
+            if (city) params.set('city', city);
+            if (q) params.set('q', q);
+            
+            try {
+                const response = await fetch(params.toString() ? `${API_URL}?${params}` : API_URL);
+                return await response.json();
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function renderJobs(jobs) {
+            const container = document.getElementById('jobsList');
+            if (!jobs.length) {
+                container.innerHTML = '<div class="loading">No jobs found</div>';
+                return;
+            }
+            container.innerHTML = jobs.map(job => `
+                <div class="job-card">
+                    <div class="job-title">${job.title}</div>
+                    <div class="job-company">${job.company}</div>
+                    <div class="job-location">${job.city}</div>
+                    <div class="job-experience">${job.experience}</div>
+                </div>
+            `).join('');
+        }
+
+        async function loadJobs() {
+            const city = document.getElementById('citySelect').value;
+            const q = document.getElementById('searchInput').value;
+            const jobs = await fetchJobs(city, q);
+            renderJobs(jobs);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', loadJobs);
+        document.getElementById('citySelect').addEventListener('change', loadJobs);
+
+        loadJobs();
+    </script>
+</body>
+</html>
